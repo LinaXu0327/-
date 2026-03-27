@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护护 - 用即时配送逻辑重塑银发服务生态</title>
+    <style>
+        /* 1. 品牌色彩与全局设置 */
+        :root { --huhu-gold: #D4A373; --huhu-brown: #8E6E53; --bg-warm: #FEFAE0; }
+        body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background-color: var(--bg-warm); color: #333; line-height: 1.6; }
+
+        /* 2. 首页视觉区 */
+        .hero { 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1581578731522-5b17b881b53f?auto=format&fit=crop&q=80&w=1200'); 
+            height: 400px; background-size: cover; background-position: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            color: white; text-align: center; padding: 20px;
+        }
+        .hero h1 { font-size: 3.5rem; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .hero p { font-size: 1.4rem; margin-top: 10px; opacity: 0.9; }
+
+        /* 3. 核心优势条 */
+        .advantage { background: white; padding: 20px; text-align: center; border-bottom: 3px solid var(--huhu-gold); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .advantage span { color: var(--huhu-gold); font-weight: bold; margin: 0 20px; font-size: 1.1rem; }
+
+        /* 4. 重点：服务选择卡片对齐设置 */
+        .section-title { text-align: center; padding: 60px 0 30px; font-size: 2.2rem; color: var(--huhu-brown); }
+        .service-grid { 
+            display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; 
+            padding: 0 20px; align-items: stretch; 
+        }
+        .service-card { 
+            background: white; border-radius: 20px; width: 320px; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); transition: 0.3s; cursor: pointer;
+            border: 1px solid #eee; display: flex; flex-direction: column;
+        }
+        .service-card:hover { transform: translateY(-10px); border-color: var(--huhu-gold); }
+        
+        /* 统一图片高度 */
+        .service-card img { width: 100%; height: 210px; object-fit: cover; background-color: #f9f9f9; }
+
+        .card-content { 
+            padding: 25px; text-align: center; flex-grow: 1; 
+            display: flex; flex-direction: column; justify-content: space-between; 
+        }
+        .card-content h3 { color: var(--huhu-gold); margin: 0 0 12px 0; font-size: 1.5rem; }
+        .card-content p { color: #666; margin: 0 0 20px 0; min-height: 3em; font-size: 1rem; }
+
+        /* 5. 交互详情展示区 */
+        .detail-box { 
+            display: none; max-width: 1000px; margin: 40px auto; background: white; 
+            padding: 40px; border-radius: 20px; border-left: 12px solid var(--huhu-gold);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: var(--huhu-gold); color: white; padding: 15px; }
+        td { padding: 15px; border-bottom: 1px solid #f2f2f2; text-align: center; }
+
+        /* 6. 智能调度模拟演示区 */
+        .dispatch-map { 
+            max-width: 900px; margin: 40px auto; background: #f0f0f0; border-radius: 25px; 
+            padding: 20px; position: relative; height: 420px; border: 4px solid var(--huhu-gold);
+            overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        .worker { position: absolute; transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1); text-align: center; z-index: 5; }
+        .pulse { 
+            position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
+            width: 80px; height: 80px; background: rgba(212, 163, 115, 0.2); border-radius: 50%;
+            animation: pulse-ani 2s infinite; 
+        }
+        @keyframes pulse-ani { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; } }
+
+        /* 按钮通用样式 */
+        .btn { 
+            background: var(--huhu-gold); color: white; padding: 12px 30px; 
+            border: none; border-radius: 30px; font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+        }
+        .btn:hover { background: var(--huhu-brown); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1>护护</h1>
+        <p>用即时配送逻辑重塑银发服务生态</p>
+    </section>
+
+    <div class="advantage">
+        <span>📍 精准LBS定位</span> <span>⚡ 智能算法调度</span> <span>⏱️ 30分钟极速响应</span>
+    </div>
+
+    <h2 class="section-title">核心服务板块</h2>
+    <div class="service-grid">
+        <div class="service-card" onclick="showDetail('陪诊')">
+            <img src="https://images.unsplash.com/photo-1516733725897-1aa73b87c8e8?auto=format&fit=crop&q=80&w=600" alt="专业陪诊">
+            <div class="card-content">
+                <div>
+                    <h3>专业陪诊 (P)</h3>
+                    <p>全程陪伴就医，解决老年患者独自挂号、检查、缴费等痛点</p>
+                </div>
+                <button class="btn">查看标准</button>
+            </div>
+        </div>
+
+        <div class="service-card" onclick="showDetail('陪护')">
+            <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&q=80&w=600" alt="医疗陪护">
+            <div class="card-content">
+                <div>
+                    <h3>医疗陪护 (H)</h3>
+                    <p>针对失能/半失能老人，提供持证上岗的差异化梯度临床护理</p>
+                </div>
+                <button class="btn">查看标准</button>
+            </div>
+        </div>
+
+        <div class="service-card" onclick="showDetail('生活支持')">
+            <img src="https://images.unsplash.com/photo-1513135065346-a098a63a71ee?auto=format&fit=crop&q=80&w=600" alt="生活支持">
+            <div class="card-content">
+                <div>
+                    <h3>生活支持 (J)</h3>
+                    <p>提供专业居家助餐、保洁与代买服务，守护高品质温馨居家生活</p>
+                </div>
+                <button class="btn">查看标准</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="detail" class="detail-box">
+        <h2 id="detail-title" style="color: var(--huhu-brown); margin-top: 0;">服务详情</h2>
+        <p id="detail-desc" style="font-size: 1.1rem; color: #666;"></p>
+        <table id="price-table"></table>
+        <p style="margin-top: 20px; color: #999; font-size: 0.9rem;">* 所有人员均需持证上岗并接受“护护”平台专业临床轮训考核</p>
+    </div>
+
+    <h2 class="section-title">智能调度算法实时模拟</h2>
+    <p style="text-align: center; color: #666; margin-bottom: 20px;">展示系统如何利用LBS定位，在最短时间内为您匹配最合适的专家</p>
+    
+    <div class="dispatch-map">
+        <div class="pulse"></div>
+        <div id="elderly-home" style="position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 10; text-align: center;">
+            <div style="font-size: 50px;">🏠</div>
+            <div style="background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold; border: 1px solid var(--huhu-gold); font-size: 14px;">老人位置</div>
+        </div>
+
+        <div class="worker" style="left: 15%; top: 20%; opacity: 0.6;"><div style="font-size: 35px;">🛵</div><span style="background:white;font-size:11px;">H1级 离线</span></div>
+        <div class="worker" style="left: 80%; top: 15%; opacity: 0.6;"><div style="font-size: 35px;">🛵</div><span style="background:white;font-size:11px;">H2级 忙碌</span></div>
+        <div id="target-worker" class="worker" style="left: 75%; top: 75%;"><div style="font-size: 40px;">🛵</div><span id="worker-status" style="background:white;font-size:12px;color:red;font-weight:bold;">H3专家 待命</span></div>
+
+        <div style="position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);">
+            <button class="btn" onclick="runAlgorithm()">🚀 启动智能匹配算法</button>
+        </div>
+    </div>
+
+    <script>
+        const pricingData = {
+            '陪诊': {
+                desc: '针对单独就医困难的老年人，提供诊前沟通、挂号、缴费、陪同检查等全流程专业服务。',
+                levels: [
+                    {lv: 'P1 基础级', req: '基础培训合格，通过平台考核', price: '50-80元/时'},
+                    {lv: 'P2 专业级', req: '持有陪诊员证/护士资格证', price: '120-200元/时'},
+                    {lv: 'P3 专家级', req: '注册医师/护士背景，3年经验', price: '200-300元/时'}
+                ]
+            },
+            '陪护': {
+                desc: '由具备临床医学背景的人员执行，解决失能/半失能老人及术后家庭护理的痛点。',
+                levels: [
+                    {lv: 'H1 基础级', req: '实操护理考核通过', price: '60-90元/时'},
+                    {lv: 'H2 专业级', req: '持有国家养老护理员证书', price: '90-120元/时'},
+                    {lv: 'H3 专家级', req: '持护士证/具备急救医学背景', price: '150-300元/时'}
+                ]
+            },
+            '生活支持': {
+                desc: '涵盖高品质居家助餐、专业化保洁、药品及生活物资代买服务。',
+                levels: [
+                    {lv: 'J1 基础级', req: '通过背景调查与基本技能培训', price: '40-80元/时'},
+                    {lv: 'J2 专业级', req: '持健康证及专项服务（厨师/保洁）资质', price: '120-180元/时'}
+                ]
+            }
+        };
+
+        // 1. 详情展示逻辑
+        function showDetail(type) {
+            const detail = document.getElementById('detail');
+            const table = document.getElementById('price-table');
+            const data = pricingData[type];
+            
+            detail.style.display = 'block';
+            document.getElementById('detail-title').innerText = type + ' - 差异化服务梯度标准';
+            document.getElementById('detail-desc').innerText = data.desc;
+            
+            let html = `<tr><th>服务分级</th><th>资质门槛</th><th>参考时薪</th></tr>`;
+            data.levels.forEach(item => {
+                html += `<tr><td>${item.lv}</td><td>${item.req}</td><td style="color:var(--huhu-gold);font-weight:bold;">${item.price}</td></tr>`;
+            });
+            table.innerHTML = html;
+            detail.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 2. 调度演示动画逻辑
+        function runAlgorithm() {
+            const worker = document.getElementById('target-worker');
+            const status = document.getElementById('worker-status');
+            
+            status.innerText = "LBS算法匹配中...";
+            status.style.color = "orange";
+            
+            setTimeout(() => {
+                // 向老人坐标点位移动
+                worker.style.left = "51%";
+                worker.style.top = "46%";
+                status.innerText = "匹配成功：H3专家罗老师";
+                status.style.color = "green";
+                
+                setTimeout(() => {
+                    alert("【护护智慧调度系统】\n算法已完成最优匹配！\n匹配人员：罗老师 (H3级注册护士)\n离您距离：1.2公里\n预计到达时间：12分钟");
+                }, 1300);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
